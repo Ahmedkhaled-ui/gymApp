@@ -1,0 +1,25 @@
+﻿using gymManamentDAL.Entites;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace gymManamentDAL.Data.configurations
+{
+    public class MemberShipConfiguration : IEntityTypeConfiguration<MemberShip>
+    {
+        public void Configure(EntityTypeBuilder<MemberShip> builder)
+        {
+            builder.Ignore(x => x.Id);
+            builder.Property(x => x.createdAt).HasColumnName("StartDate").HasDefaultValue("GETDATE()");
+            builder.HasOne(x => x.Plan).WithMany(x => x.MemberShips).HasForeignKey(x => x.PlanId);
+            builder.HasOne(x => x.Member).WithMany(x => x.MemberShips).HasForeignKey(x => x.MemberId);
+            builder.HasKey(x => new { x.MemberId, x.PlanId });
+        }
+    }
+
+
+}
