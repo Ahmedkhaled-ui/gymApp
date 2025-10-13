@@ -9,13 +9,15 @@ using System.Threading.Tasks;
 
 namespace gymManamentDAL.Data.configurations
 {
-    internal class TrainerConfiguration : IEntityTypeConfiguration<Trainer>
+    internal class TrainerConfiguration : GymUserConfiguration<Trainer>, IEntityTypeConfiguration<Trainer>
     {
       
-        public void Configure(EntityTypeBuilder<Trainer> builder)
+        public new void Configure(EntityTypeBuilder<Trainer> builder)
         {
-            builder.Property(x => x.createdAt).HasColumnName("HireDate").HasDefaultValue("GETDATE()");
-
+            builder.Property(x => x.createdAt)
+                .HasColumnName("HireDate")
+                .HasDefaultValueSql("GETDATE()");
+            base.Configure(builder);
         }
     }
    

@@ -1,4 +1,6 @@
 using gymManamentDAL.Data.Context;
+using gymManamentDAL.Repositories.Classes;
+using gymManamentDAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +19,15 @@ namespace gymApp
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+            //long time in object 
+            // builder.Services.AddSingleton<>(IRepository<> , Repository<>); // crerat only one time will app Run and shear [logging - cashing]
+            //builder.Services.AddScoped<>();   //  creat per  request (such as http requset) [user information configuration setting]
+            //builder.Services.AddTransient(); // creat object every time is requested is disposed as soon as it is no longger needed [statles(sratic class) - validators -mapper ]
+
+            builder.Services.AddScoped<IunitOfWork, UnitOfWork>();
+
+
+
             var app = builder.Build();
 
 

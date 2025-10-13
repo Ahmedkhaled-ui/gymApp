@@ -9,8 +9,8 @@ namespace gymManamentDAL.Repositories.Interfaces
 {
     public interface IRepository <TEntity> where TEntity : BaseEntity
     {
-        IEnumerable<TEntity> GetAll();
-        TEntity GetById(int id);
+        IEnumerable<TEntity> GetAll(Func<TEntity , bool>? condition = null);
+        TEntity? GetById(int id);
         void Add(TEntity entity);
         void Update(TEntity entity);
         void Delete(TEntity entity);

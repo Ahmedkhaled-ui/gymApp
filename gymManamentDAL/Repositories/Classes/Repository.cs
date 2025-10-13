@@ -33,14 +33,18 @@ namespace gymManamentDAL.Repositories.Classes
             dbContext.SaveChanges();
         }
 
-        public IEnumerable<TEntity> GetAll()
+       
+
+        public IEnumerable<TEntity> GetAll(Func<TEntity, bool>? condition = null)
         {
-            return dbContext.Set<TEntity>().ToList();
+            if(condition is not null)
+            return dbContext.Set<TEntity>().AsNoTracking().Where(condition).ToList();
+            else
+                return dbContext.Set<TEntity>().AsNoTracking().ToList();
 
         }
 
-        public TEntity GetById(int id) =>   
-             dbContext.Set<TEntity>().Find(id);
+        public TEntity? GetById(int id) =>  dbContext.Set<TEntity>().Find(id);
 
        
 

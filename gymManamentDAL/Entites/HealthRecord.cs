@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace gymManamentDAL.Entites
 {
-    [Table("Member")]
+    [Table("Members")]
 
     public class HealthRecord : BaseEntity
     {

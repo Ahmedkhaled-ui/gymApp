@@ -9,13 +9,19 @@ using System.Threading.Tasks;
 
 namespace gymManamentDAL.Data.configurations
 {
-    internal class MemberConfiguration : IEntityTypeConfiguration<Member>
+    internal class MemberConfiguration : GymUserConfiguration<Member>, IEntityTypeConfiguration<Member>
     {
-        public void Configure(EntityTypeBuilder<Member> builder)
+        public new  void Configure(EntityTypeBuilder<Member> builder)
         {
-            builder.Property(x => x.createdAt).HasColumnName("JoinDate").HasDefaultValue("GETDATE()");
-        
-        
+            builder.Property(x => x.createdAt)
+                .HasColumnName("JoinDate")
+                .HasDefaultValueSql("GETDATE()");
+
+            builder.HasOne(x => x.HealthRecord)
+                .WithOne()
+                .HasForeignKey<HealthRecord>(x => x.Id);
+            
+            base.Configure(builder);
         }
     }
 }

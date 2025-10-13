@@ -4,7 +4,7 @@ namespace gymManamentDAL.Entites
 {
     public abstract class BaseEntity
     {
-        public  int Id { get; }
+        public  int Id { get; set; }
         public DateTime createdAt { get; set; }
         public DateTime? updatedAt { get; set; }
 

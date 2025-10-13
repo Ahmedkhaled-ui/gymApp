@@ -9,9 +9,9 @@ using System.Threading.Tasks;
 
 namespace gymManamentDAL.Data.configurations
 {
-    public class GymUserConfiguration : IEntityTypeConfiguration<gymUser>
+    public class GymUserConfiguration<T> : IEntityTypeConfiguration<T > where T : gymUser
     {
-        public void Configure(EntityTypeBuilder<gymUser> builder)
+        public void Configure(EntityTypeBuilder<T> builder)
 
         {
 
@@ -24,11 +24,27 @@ namespace gymManamentDAL.Data.configurations
 
             builder.OwnsOne(x => x.Address, address =>
             {
-                address.Property(x => x.street).HasColumnType("varchar").HasMaxLength(30).HasColumnName("street");
-                address.Property(x => x.city).HasColumnType("varchar").HasMaxLength(30).HasColumnName("city");
+                address.Property(x => x.street)
+                .HasColumnType("varchar")
+                .HasMaxLength(30)
+                .HasColumnName("street");
+                address.Property(x => x.city)
+                .HasColumnType("varchar")
+                .HasMaxLength(30)
+                .HasColumnName("city");
 
 
             });
+
+            builder.HasIndex(x => x.Email).IsUnique();
+            builder.HasIndex(x => x.Phone).IsUnique();
+            builder.ToTable(x =>
+            {
+                x.HasCheckConstraint("GymUser_EmailCheck", "Email Like '_%@_%._%'");
+                x.HasCheckConstraint("GymUser_PhoneCheck", "Phone Like '01%' and Phone not Like '%[^0-9]%'");
+
+            });
+
         }
     }
 }

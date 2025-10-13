@@ -16,9 +16,13 @@ namespace gymManamentDAL.Data.configurations
         public void Configure(EntityTypeBuilder<Sessions> builder)
 
         { 
-            builder.HasOne(x=>x.Trainer).WithMany(x => x.Sessions).HasForeignKey(x => x.TrainerId);
+            builder.HasOne(x=>x.Trainer)
+                .WithMany(x => x.Sessions)
+                .HasForeignKey(x => x.TrainerId);
 
-            builder.HasOne(x => x.Category).WithMany(x => x.sessions).HasForeignKey(x => x.CategoryId);
+            builder.HasOne(x => x.Category)
+                   .WithMany(x => x.sessions)
+                   .HasForeignKey(x => x.CategoryId);
 
             builder.ToTable(x =>
             {
