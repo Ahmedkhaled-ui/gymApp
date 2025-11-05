@@ -1,12 +1,8 @@
-﻿using gymmanagementBLL.Servecies.interfaces;
-using gymmanagementBLL.VeiwModels.TrainerViewModels;
+﻿using AutoMapper.Execution;
+using gymmanagementBLL.Servecies.interfaces;
+using gymmanagementBLL.VeiwModels;
 using gymManamentDAL.Entites;
 using gymManamentDAL.Repositories.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace gymmanagementBLL.Servecies.Classes
 {
@@ -25,11 +21,13 @@ namespace gymmanagementBLL.Servecies.Classes
         {
             var trainer = unitOfWork.GetRepository<Trainer>().GetAll();
 
-            if (trainer is null || trainer.Any())
+            if (trainer is null || !trainer.Any())
                 return [];
 
             var trainerViewModel = trainer.Select(x => new TrainerViewModel
             {
+                Id = x.Id,
+
                 Name = x.Name,
                 Phone = x.Phone,
                 Specialties=x.Specialties.ToString(),
@@ -48,9 +46,10 @@ namespace gymmanagementBLL.Servecies.Classes
             var trainer = unitOfWork.GetRepository<Trainer>().GetById(trainerId);
 
             if (trainer is null)
-                return null;
+                return null!;
             var TrainerViewModel = new TrainerViewModel
             {
+                Id = trainer.Id,
                 Name = trainer.Name,
                 Phone = trainer.Phone,
                 DateOfBirth=trainer.DateOfBirth.ToShortDateString(),
@@ -113,6 +112,8 @@ namespace gymmanagementBLL.Servecies.Classes
                     
                 };
 unitOfWork.GetRepository<Trainer>().Add(trainer);
+                unitOfWork.saveChanges();
+
                 return true;
 
             }
@@ -130,10 +131,13 @@ unitOfWork.GetRepository<Trainer>().Add(trainer);
                 if (trainer is null)
                     return false;
 
-                if (isEmailExist(trainer.Email))
-                    return false;
+                var isEmailExist = unitOfWork.GetRepository<Trainer>()
+                     .GetAll(x => x.Email == trainer.Email && x.Id != TrainerId);
 
-                if (isPhoneExist(trainer.Phone))
+                var isPhoneExist = unitOfWork.GetRepository<Trainer>()
+                     .GetAll(x => x.Phone == trainer.Phone && x.Id != TrainerId);
+
+                if (isEmailExist.Any() || isPhoneExist.Any())
                     return false;
 
                 trainer.Email = updateModel.Email;
@@ -143,8 +147,11 @@ unitOfWork.GetRepository<Trainer>().Add(trainer);
                 trainer.Address.street = updateModel.street;
                 trainer.Address.city = updateModel.city;
 
+                trainer.Specialties = updateModel.Specialities;
 
                 unitOfWork.GetRepository<Trainer>().Update(trainer);
+                                    unitOfWork.saveChanges();
+
                 return true;
             }
             catch { return false; }
@@ -165,6 +172,8 @@ unitOfWork.GetRepository<Trainer>().Add(trainer);
            return false;
 
             unitOfWork.GetRepository<Trainer>().Delete(trainer);
+            unitOfWork.saveChanges();
+
             return true;
 
         }
@@ -198,13 +207,13 @@ unitOfWork.GetRepository<Trainer>().Add(trainer);
 
         private bool isEmailExist(string email)
         {
-            var existingTrainer = unitOfWork.GetRepository<Member>().GetAll(x => x.Email == email);
+            var existingTrainer = unitOfWork.GetRepository<Trainer>().GetAll(x => x.Email == email);
             return existingTrainer != null && existingTrainer.Any();
 
         }
         private bool isPhoneExist(string phone)
         {
-            var existingTrainer = unitOfWork.GetRepository<Member>().GetAll(x => x.Email == phone);
+            var existingTrainer = unitOfWork.GetRepository<Trainer>().GetAll(x => x.Phone == phone);
             return existingTrainer != null && existingTrainer.Any();
 
         }

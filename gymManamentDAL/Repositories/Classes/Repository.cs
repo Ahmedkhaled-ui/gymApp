@@ -19,21 +19,12 @@ namespace gymManamentDAL.Repositories.Classes
             this.dbContext = dbContext;
         }
         public void Add(TEntity entity)
-        {
-
-            dbContext.Set<TEntity>().Add(entity);
-            dbContext.SaveChanges();
-
-        }
+      => dbContext.Set<TEntity>().Add(entity);
 
         public void Delete(TEntity entity)
-        {
+        => dbContext.Remove(entity);
 
-            dbContext.Remove(entity);
-            dbContext.SaveChanges();
-        }
 
-       
 
         public IEnumerable<TEntity> GetAll(Func<TEntity, bool>? condition = null)
         {
@@ -49,9 +40,6 @@ namespace gymManamentDAL.Repositories.Classes
        
 
         public void Update(TEntity entity)
-        {
-            dbContext.Update(entity);
-            dbContext.SaveChanges();
-        }
+      => dbContext.Update(entity);
     }
 }

@@ -1,11 +1,6 @@
 ﻿using gymManamentDAL.Data.Context;
 using gymManamentDAL.Entites;
 using gymManamentDAL.Repositories.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace gymManamentDAL.Repositories.Classes
 {
@@ -13,11 +8,21 @@ namespace gymManamentDAL.Repositories.Classes
     {
         private readonly GymDbContext dbContext;
         private readonly Dictionary<string, object> repositories = [];
+        public ISessionRepository SessionRepository { get; set; }
 
-        public UnitOfWork(GymDbContext dbContext)
+        public IBookingRepository BookingRepository
+        {
+            get;
+        }
+
+        public UnitOfWork(GymDbContext dbContext , ISessionRepository sessionRepository , IBookingRepository bookingRepository )
         {
             this.dbContext = dbContext;
+            SessionRepository = sessionRepository;
+            BookingRepository = bookingRepository;
+
         }
+
 
         public IRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity
         {

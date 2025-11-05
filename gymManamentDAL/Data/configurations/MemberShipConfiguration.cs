@@ -1,11 +1,6 @@
 ﻿using gymManamentDAL.Entites;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace gymManamentDAL.Data.configurations
 {
@@ -25,6 +20,8 @@ namespace gymManamentDAL.Data.configurations
             builder.HasOne(x => x.Member)
                 .WithMany(x => x.MemberShips)
                 .HasForeignKey(x => x.MemberId);
+            builder.Navigation(m => m.Member).AutoInclude();
+            builder.Navigation(m => m.Plan).AutoInclude();
 
             builder.HasKey(x => new { x.MemberId, x.PlanId });
 

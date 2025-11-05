@@ -1,7 +1,10 @@
 ﻿using gymmanagementBLL.Servecies.interfaces;
-using gymmanagementBLL.VeiwModels.MemberVeiwModel;
+using gymmanagementBLL.VeiwModels;
+using gymmanagementBLL.VeiwModels.MembersViewModels;
 using gymManamentDAL.Entites;
 using gymManamentDAL.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using System.Numerics;
 
 namespace gymmanagementBLL.Servecies.Classes
 {
@@ -43,28 +46,41 @@ namespace gymmanagementBLL.Servecies.Classes
 
                        HealthRecord = new HealthRecord
                        {
-                           Heigth = memberModel.HealthRecordVeiwModel.Height,
+                           Heigth = memberModel.HealthRecordVeiwModel.Heigth,
                            Weight = memberModel.HealthRecordVeiwModel.Width,
                            Note = memberModel.HealthRecordVeiwModel.note,
+                           BloodType= memberModel.HealthRecordVeiwModel.BloodType
                        }
 
 
 
                 };
                 unitOfWork.GetRepository<Member>().Add(member);
-                return true;
+                return unitOfWork.saveChanges() >0;
+                 
 
             }
-            catch 
+            catch (Exception ex)
             {
-                return false;
+                Console.WriteLine("❌ Error in createMember: " + ex.Message);
+
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine("💥 Inner Exception: " + ex.InnerException.Message);
+                }
+
+                Console.WriteLine("StackTrace: " + ex.StackTrace);
+                throw;
             }
 
         }
 
         public MemberVeiwModel DetailsViewModel(int memberId)
         {
-         var member = unitOfWork.GetRepository<Member>().GetById(memberId);
+
+            var plan = unitOfWork.GetRepository<Plans>().GetAll();
+
+            var member = unitOfWork.GetRepository<Member>().GetById(memberId);
             if (member is null)
                 return null;
             var MemberDatails = new MemberVeiwModel
@@ -76,15 +92,19 @@ namespace gymmanagementBLL.Servecies.Classes
                 Phone = member .Phone,
                 Photo = member.Photo,
                 Adress= FormatAdress(member.Address),
-
+                DateOfBirth = member.DateOfBirth.ToLongDateString(),
+                
+                
                 
             };
 
-            var MemberShip = unitOfWork.GetRepository<MemberShip>().GetAll(x=>x.Id == memberId && x.stutes == "Active")
+            var MemberShip = unitOfWork.GetRepository<MemberShip>().GetAll(x=>x.MemberId == memberId && x.EndDate > DateTime.Now)
                                              .FirstOrDefault();
+            Console.WriteLine($"EndDate: {MemberShip?.EndDate}");
+
             if (MemberShip is not null)
             {
-                var activePlan = unitOfWork.GetRepository<Plans>().GetById(MemberShip.Id);
+                var activePlan = unitOfWork.GetRepository<Plans>().GetById(MemberShip.PlanId);
 
                 MemberDatails.PlanName = activePlan?.Name!;
                 MemberDatails.StartDate = MemberShip?.createdAt.ToLongDateString()!;
@@ -99,16 +119,16 @@ namespace gymmanagementBLL.Servecies.Classes
 
         public HealthRecordVeiwModel GetHealthRecord(int memberId)
         {
-            var member = unitOfWork.GetRepository<Member>().GetById(memberId);
+            var member = unitOfWork.GetRepository<HealthRecord>().GetById(memberId);
             if (member is null)
-                return null;
+                return null!;
 
             var HealthReacordViewModel = new HealthRecordVeiwModel
             {
-                Height = member.HealthRecord.Heigth,
-                Width = member.HealthRecord.Weight,
-                BloodType = member.HealthRecord.BloodType,
-                note = member.HealthRecord.Note,
+               BloodType= member.BloodType,
+                Heigth= member.Heigth,
+                Width= member.Weight,
+                note= member.Note
             };
 
             return HealthReacordViewModel;
@@ -117,7 +137,7 @@ namespace gymmanagementBLL.Servecies.Classes
         public IEnumerable<MemberVeiwModel> GettAllMember()
         {
             var member = unitOfWork.GetRepository<Member>().GetAll() ?? [];
-            if (member == null || member.Any())
+            if (member == null || !member.Any())
                 return [];
             else
             {
@@ -128,7 +148,10 @@ namespace gymmanagementBLL.Servecies.Classes
                     Email = x.Email,
                     gendar = x.gender.ToString(),
                     Phone = x.Phone,
-                    Photo = x.Photo
+                    Photo = string.IsNullOrEmpty( x.Photo) ? "Group 16.svg":x.Photo,
+                    DateOfBirth =x.DateOfBirth.ToShortDateString()
+                    
+                    
 
                 });
                 return MemberVeiwModel;
@@ -136,11 +159,16 @@ namespace gymmanagementBLL.Servecies.Classes
             }
         }
 
+      
+        
+
+      
+
         public MemberUpdateViewModel GetUpdateMember(int memberId)
         {
             var member = unitOfWork.GetRepository<Member>().GetById(memberId);
             if (member is null)
-                return null;
+                return null!;
             var memberViewModel = new MemberUpdateViewModel { 
             
                 buildNumber = member.Address.buildNumber,
@@ -149,13 +177,13 @@ namespace gymmanagementBLL.Servecies.Classes
                 Email= member.Email,
                 Phone= member.Phone,
                 Name = member.Name,
-                Photo=member.Photo
-
-                
+                Photo = string.IsNullOrEmpty(member.Photo) ? "Group 16.svg" : member.Photo,
 
 
-                 
-            
+
+
+
+
             };
 
             return memberViewModel;
@@ -170,12 +198,16 @@ namespace gymmanagementBLL.Servecies.Classes
               var memberViewModel = unitOfWork.GetRepository<Member>().GetById(memberId);
             if (memberViewModel is null)
                 return false;
-            if (isEmailExist(memberViewModel.Email))
-           return false;
-            if (isPhoneExist(memberViewModel.Phone))
+            var isEmailExist = unitOfWork.GetRepository<Member>()
+                   .GetAll(x => x.Email == memberViewModel.Email && x.Id != memberId);
+
+            var isPhoneExist = unitOfWork.GetRepository<Member>()
+                 .GetAll(x => x.Phone == memberViewModel.Phone && x.Id != memberId);
+
+            if (isEmailExist.Any() || isPhoneExist.Any())
                 return false;
 
-            memberViewModel.Email = member.Email;
+                memberViewModel.Email = member.Email;
             memberViewModel.Phone = member.Phone;
             memberViewModel.Address.buildNumber = member.buildNumber;
             memberViewModel.Address.street = member.street;
@@ -184,10 +216,109 @@ namespace gymmanagementBLL.Servecies.Classes
 
 
             unitOfWork.GetRepository<Member>().Update(memberViewModel);
+            unitOfWork.saveChanges();
+
             return true;
 
         }
 
+        public IEnumerable<PlanSelectViewModel> planSelectViewModels()
+        {
+            var plan = unitOfWork.GetRepository<Plans>().GetAll();
+
+            if (plan is  null && !plan.Any())
+                return [];
+
+            else
+            {
+                var planViewModel = plan.Select(x => new PlanSelectViewModel
+                {
+                    Id = x.Id,
+                    Name=x.Name
+                });
+                return planViewModel;
+            }
+                
+                
+                }
+
+
+
+        public bool AddMemberToplans(int Id, int planId)
+        {
+            var member = unitOfWork.GetRepository<Member>().GetById(Id);
+            if (member is null)
+                return false;
+
+            var plan = unitOfWork.GetRepository<Plans>().GetById(planId);
+            if (plan is null || !plan.Isactive)
+                return false;
+
+            var membership = new MemberShip { 
+            
+            createdAt=DateTime.Now,
+                MemberId=member.Id,
+                 PlanId = plan.Id,
+                 EndDate = DateTime.Now.AddDays(plan.DurationDay)
+                 
+               
+
+            };
+
+
+             unitOfWork.GetRepository<MemberShip>().Add(membership);
+
+            return unitOfWork.saveChanges() > 0;
+
+        }
+
+
+        public IEnumerable<MemberVeiwModel> GettAllMemberShip()
+        {
+            var memberShip = unitOfWork.GetRepository<MemberShip>().GetAll();
+
+            if (memberShip is null && !memberShip!.Any())
+                return [];
+
+
+            var membershipViewModel = memberShip!.Select(x => new MemberVeiwModel
+            {
+
+                Name = x.Member.Name,
+                Id = x.Member.Id,
+                Email = x.Member.Email,
+                PlanName =x.Plan.Name,
+                PlanId = x.Plan.Id,
+                DateOfBirth=x.Member.DateOfBirth.ToShortDateString(),
+                StartDate=DateTime.Now.ToShortDateString(),
+                EndDate =DateTime.Now.AddDays(x.Plan.DurationDay).ToShortDateString(),
+                Phone = x.Member.Phone,
+                gendar = x.Member.gender.ToString(),
+                
+
+
+            });
+
+            return membershipViewModel;
+        }
+        public bool RemoveMemberShip(int memberId ,int planId)
+        {
+            var memberShip = unitOfWork.GetRepository<MemberShip>()
+                .GetAll(x => x.MemberId == memberId && x.PlanId == planId)
+                .FirstOrDefault(); 
+            
+            
+            if (memberShip is null)
+                return false;
+            var activeBooking = unitOfWork.GetRepository<Booking>()
+               .GetAll(x => x.Id == memberId && x.Session.startDate > DateTime.Now);
+            if (activeBooking.Any())
+                return false;
+
+
+            unitOfWork.GetRepository<MemberShip>().Delete(memberShip);
+           return unitOfWork.saveChanges()>0;
+        }
 
         public bool RemoveMember(int memberId)
         {
@@ -195,13 +326,20 @@ namespace gymmanagementBLL.Servecies.Classes
             if (memberViewModel is null)
                 return false;
 
+
+            var MemberShip = unitOfWork.GetRepository<MemberShip>()
+                .GetAll(x=>x.MemberId ==memberId && x.EndDate.Date > DateTime.Now.Date).FirstOrDefault();
+
+            if (MemberShip is not  null )
+                return false;
+
             var activeBooking = unitOfWork.GetRepository<Booking>()
-                 .GetAll(x => x.Id == memberId && x.Session.startDate > DateTime.Now);
+                 .GetAll(x => x.Id == memberId );
             if (activeBooking.Any())
                 return false;
 
 
-            var memberShip = unitOfWork.GetRepository<Member>().GetAll(x => x.Id == memberId).ToList();
+            var memberShip = unitOfWork.GetRepository<MemberShip>().GetAll(x => x.Id == memberId).ToList();
 
             try
             {
@@ -209,10 +347,12 @@ namespace gymmanagementBLL.Servecies.Classes
                 {
                     memberShip.ForEach(x =>
                     {
-                        unitOfWork.GetRepository<Member>().Delete(x);
+                        unitOfWork.GetRepository<MemberShip>().Delete(x);
                     });
                 }
                 unitOfWork.GetRepository<Member>().Delete(memberViewModel);
+                unitOfWork.saveChanges();
+
 
                 return true;
 
@@ -244,6 +384,15 @@ namespace gymmanagementBLL.Servecies.Classes
             return existingMember != null && existingMember.Any();
 
         }
+
+  
+
+
+
+
+
+
+
 
 
         #endregion

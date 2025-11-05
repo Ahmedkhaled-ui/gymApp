@@ -1,32 +1,20 @@
-using System.Diagnostics;
-using gymApp.Models;
+﻿using gymmanagementBLL.Servecies.interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace gymApp.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly IAnaliytics analiytics;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(IAnaliytics analiytics)
         {
-            _logger = logger;
+            this.analiytics = analiytics;
         }
 
         public IActionResult Index()
         {
-            return View();
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            return View(analiytics.GetAnaliyticsData());
         }
     }
 }

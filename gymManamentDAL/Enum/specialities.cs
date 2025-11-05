@@ -6,13 +6,8 @@ namespace gymManamentDAL.Enum
     {
         genaralFitnes = 1,
         Yoga,
-        Pilates,
+        Boxing,
         CrossFit,
-        Zumba,
-        StrengthTraining,
-        Aerobics,
-        HIIT,
-        DanceFitness
 
     }
 }

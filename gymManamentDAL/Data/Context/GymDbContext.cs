@@ -1,15 +1,11 @@
 ﻿using gymManamentDAL.Entites;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace gymManamentDAL.Data.Context
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext : IdentityDbContext<AppUser>
     {
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         { 
@@ -18,6 +14,19 @@ namespace gymManamentDAL.Data.Context
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+
+            modelBuilder.Entity<AppUser>()
+                .Property(u => u.FirstName)
+                .HasColumnType("varchar")
+                .HasMaxLength(36);
+
+
+            modelBuilder.Entity<AppUser>().Property(u=>u.LastName)
+                .HasColumnType("varchar")
+                .HasMaxLength(36);
+            base.OnModelCreating(modelBuilder);
+
         }
 
         public DbSet<Member> Members { get; set; }

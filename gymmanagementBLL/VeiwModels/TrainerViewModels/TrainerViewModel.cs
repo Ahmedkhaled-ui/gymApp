@@ -1,12 +1,4 @@
-﻿using gymManamentDAL.Entites;
-using gymManamentDAL.Enum;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace gymmanagementBLL.VeiwModels.TrainerViewModels
+﻿namespace gymmanagementBLL.VeiwModels
 {
     public class TrainerViewModel
     {
@@ -19,6 +11,7 @@ namespace gymmanagementBLL.VeiwModels.TrainerViewModels
         public string Address { get; set; } = null!;
         public string DateOfBirth { get; set; } = null!;
         public string gender { get; set; } = null!;
+
 
     }
 }

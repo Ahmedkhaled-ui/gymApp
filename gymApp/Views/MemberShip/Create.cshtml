@@ -1,0 +1,50 @@
+﻿@model MemberVeiwModel
+@{
+
+    ViewData["Title"] = "Creat Member Ship";
+}
+
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4>@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" asp-controller="MemberShip" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Id" class="form-label fw-semibold">
+                                
+                                member<span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Id" class="form-select text-dark" asp-items="ViewBag.Member">
+                                <option value="">Select Member</option>
+
+                            </select>
+                            <span asp-validation-for="Id" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PlanId" class="form-label">Plan</label>
+                            <select asp-for="PlanId" asp-items="ViewBag.Plan" class="form-select">
+                                <option value="">-- Select Plan --</option>
+                              
+                            </select>
+                            <span asp-validation-for="PlanId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">Create Membership</button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+t>

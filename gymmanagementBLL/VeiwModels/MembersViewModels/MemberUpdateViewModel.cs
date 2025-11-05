@@ -1,0 +1,46 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace gymmanagementBLL.VeiwModels
+{
+    public class MemberUpdateViewModel
+    {
+        public string? Photo { get; set; } 
+        public string? Name { get; set; } 
+
+        [Required(ErrorMessage = "Email is Required")]
+        [EmailAddress(ErrorMessage = "Invaild Email Adress")]
+        [DataType(DataType.EmailAddress)]
+        public string Email { get; set; } = null!;
+
+
+     
+
+
+        [Required(ErrorMessage = "phone is Required")]
+        [RegularExpression(@"^(010|011|012|015)\d{8}", ErrorMessage = "Phone Must Be Valid Egyption Number")]
+
+        [DataType(DataType.PhoneNumber)]
+
+        public string Phone { get; set; } = null!;
+
+
+        [Required(ErrorMessage = "city is Required")]
+        [StringLength(100, MinimumLength = 2, ErrorMessage = "city must be between 2 and 100 characters")]
+        [RegularExpression(@"^[A-Za-z\s]+$", ErrorMessage = "city Must Contain latters and spaces")]
+
+        public string city { get; set; } = null!;
+
+
+        [StringLength(150, MinimumLength = 2, ErrorMessage = "city must be between 2 and 150 characters")]
+        [RegularExpression(@"^[A-Za-z\s]+$", ErrorMessage = "street Must Contain latters and spaces")]
+
+        [Required(ErrorMessage = "street is Required")]
+        public string street { get; set; } = null!;
+
+
+        [Required(ErrorMessage = "Buildibg Number is Required")]
+        [Range(1, int.MaxValue, ErrorMessage = "Building Number must be greater than 0 ")]
+
+        public int buildNumber { get; set; }
+    }
+}

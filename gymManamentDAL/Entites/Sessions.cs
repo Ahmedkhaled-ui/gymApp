@@ -13,7 +13,7 @@ namespace gymManamentDAL.Entites
 
         public int CategoryId { get; set; }
         public Category Category { get; set; } = null!;
-        public Trainer Trainer { get; set; }         
+        public Trainer Trainer { get; set; } = null!;
         public int TrainerId { get; set; }
     }
 }

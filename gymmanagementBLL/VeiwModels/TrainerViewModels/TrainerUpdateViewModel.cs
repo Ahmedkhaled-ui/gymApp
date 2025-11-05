@@ -1,17 +1,12 @@
 ﻿using gymManamentDAL.Enum;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace gymmanagementBLL.VeiwModels.TrainerViewModels
+namespace gymmanagementBLL.VeiwModels
 {
     public class TrainerUpdateViewModel
     {
       
-        public string Name { get; set; } = null!;
+        public string? Name { get; set; } 
 
         [Required(ErrorMessage = "Email is Required")]
         [EmailAddress(ErrorMessage = "Invaild Email Adress")]
@@ -23,7 +18,6 @@ namespace gymmanagementBLL.VeiwModels.TrainerViewModels
 
 
         [Required(ErrorMessage = "phone is Required")]
-        [EmailAddress(ErrorMessage = "Invaild Phone Number")]
         [RegularExpression(@"^(010|011|012|015)\d{8}", ErrorMessage = "Phone Must Be Valid Egyption Number")]
 
         [DataType(DataType.PhoneNumber)]

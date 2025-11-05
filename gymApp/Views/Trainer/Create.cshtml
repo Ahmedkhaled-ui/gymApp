@@ -1,0 +1,127 @@
+﻿
+@model CreatTrainerViewModel;
+@{
+    ViewData["Title"] = "Add New Trainer";
+}
+<div class="container">
+    <main role="main" class="pb-3">
+        <div class="container mt-4">
+            <header class="mb-4">
+                <h3 class="text-primary-color">Add New Trainer</h3>
+            </header>
+
+            <form method="post" asp-action="creatTrainer" asp-controller="Trainer">
+
+                <!-- Trainer Info -->
+                <div class="section-header mb-3">
+                    <h5 class="text-primary fw-bold">Personal Information</h5>
+                    <hr class="mt-2">
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Name" class="form-label">Name</label>
+                        <input asp-for="Name" type="text" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" name="Email" type="text" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Phone</label>
+                        <input asp-for="Phone" type="tel" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">DateOfBirth</label>
+                        <input asp-for="DateOFBirth" class="form-control" type="date" />
+                        <span asp-validation-for="DateOFBirth" class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Gender" class="form-label">Gender</label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+
+                    </div>
+
+                </div>
+                <div class="section-header mb-3 mt-4">
+                    <h5 class="text-primary fw-bold">Address Information</h5>
+                    <hr class="mt-2">
+                </div>
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="buildNumber" class="form-label">BuildingNumber</label>
+                        <input name="buildNumber" class="form-control" />
+                        <span asp-validation-for="buildNumber" class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="street" class="form-label">Street</label>
+                        <input asp-for="street" class="form-control" />
+                        <span asp-validation-for="street" class="text-danger"></span>
+
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label asp-for="city" class="form-label">City</label>
+                        <input asp-for="city" class="form-control" />
+                        <span asp-validation-for="city" class="text-danger"></span>
+
+                    </div>
+                </div>
+                <!-- Professional Information -->
+                <div class="section-header mb-3">
+                    <h5 class="text-primary fw-bold">Professional Information</h5>
+                    <hr class="mt-2">
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Specializations <span class="text-danger">*</span>
+                        </label>
+
+                        @foreach (var specialization in Enum.GetValues(typeof(Specialities)))
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       asp-for="Specialities"
+                                       value="@specialization.ToString()"
+                                       id="@specialization" />
+                                <label class="form-check-label" asp-for="@specialization">
+                                    @specialization
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <footer class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-fill">Add</button>
+                </footer>
+            </form>
+
+        </div>
+
+    </main>
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+        
+
+}
